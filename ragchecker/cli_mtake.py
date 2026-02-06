@@ -62,6 +62,7 @@ def get_args():
     parser.add_argument(
         "--joint_check_num", type=int, default=5
     )
+
     # @@@ahoaho XXX
     parser.add_argument(
         "--extra_headers", nargs="*", default=[],
@@ -76,19 +77,10 @@ def main():
     args = get_args()
 
     # @@@ahoaho XXX
-    # evaluator = RAGChecker(
-    #     extractor_name=args.extractor_name,
-    #     checker_name=args.checker_name,
-    #     extractor_max_new_tokens=args.extractor_max_new_tokens,
-    #     extractor_api_base=args.extractor_api_base,
-    #     checker_api_base=args.checker_api_base,
-    #     batch_size_extractor=args.batch_size_extractor,
-    #     batch_size_checker=args.batch_size_checker,
-    #     openai_api_key=args.openai_api_key,
-    #     joint_check=args.joint_check,
-    #     joint_check_num=args.joint_check_num
-    # )
-    extra_headers = dict(h.split("=", 1) for h in args.extra_headers)
+    kwargs = {}
+    if args.extra_headers:
+        kwargs["extra_headers"] = dict(h.split("=", 1) for h in args.extra_headers)
+
     evaluator = RAGChecker(
         extractor_name=args.extractor_name,
         checker_name=args.checker_name,
@@ -100,7 +92,8 @@ def main():
         openai_api_key=args.openai_api_key,
         joint_check=args.joint_check,
         joint_check_num=args.joint_check_num,
-        extra_headers=extra_headers,
+        # @@@ahoaho XXX
+        **kwargs,
     )
     with open(args.input_path, "r") as f:
         rag_results = RAGResults.from_json(f.read())
